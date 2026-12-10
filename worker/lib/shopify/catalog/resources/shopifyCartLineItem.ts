@@ -1,0 +1,32 @@
+import type { ShopifyResource } from "../types";
+
+export const shopifyCartLineItemResource: ShopifyResource = {
+  model: "shopifyCartLineItem",
+  fields: {
+    cart_id: { type: "link", to: "shopifyCart" },
+    discounted_price: { type: "text" },
+    discounted_price_set: { type: "json" },
+    discounts: { type: "json" },
+    gift_card: { type: "boolean" },
+    grams: { type: "number" },
+    key: { type: "text" },
+    line_price: { type: "text" },
+    line_price_set: { type: "json" },
+    original_line_price: { type: "text" },
+    original_line_price_set: { type: "json" },
+    original_price: { type: "text" },
+    price: { type: "text" },
+    price_set: { type: "json" },
+    product_id: { type: "link", to: "shopifyProduct" },
+    properties: { type: "json" },
+    quantity: { type: "number" },
+    shop_id: { type: "link", to: "shopifyShop" },
+    sku: { type: "text" },
+    taxable: { type: "boolean" },
+    title: { type: "text" },
+    total_discount: { type: "text" },
+    total_discount_set: { type: "json" },
+    variant_id: { type: "link", to: "shopifyProductVariant" },
+    vendor: { type: "text" },
+  },
+};

@@ -1,0 +1,194 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // ONE Worker. The top level is the Worker's own "production" deployment.
+  // Until cutover it is a QUEUE ROUTER ONLY: it consumes the queues and
+  // forwards dev jobs to Previews (Previews cannot consume queues). It carries
+  // no Shopify app: SHOPIFY_API_KEY is empty below, so every Shopify route
+  // answers 503 there and it can never exchange a token for the production
+  // Shopify app (which would retire the token the live Gadget app uses).
+  // The production Shopify app (shopify.app.toml) still points at Gadget.
+  //
+  // Every other environment is a
+  // named Preview of this Worker (`wrangler preview --name <name>`), served at
+  // https://<name>-<worker-name>.<subdomain>.workers.dev with the settings in
+  // the `previews` block. Previews do not inherit vars, secrets or bindings
+  // from the top level.
+  //
+  // Secrets are never listed here. Production: `wrangler secret put <NAME>`.
+  // One Preview: `wrangler preview secret put <NAME> --name <name>`.
+  // A same-named var would overwrite the secret on every deploy.
+  "name": "<worker-name>",
+  "account_id": "<cloudflare-account-id>",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  // global_fetch_strictly_public: lets the production queue consumer call a
+  // Preview's URL to hand it a dev job (see cloudflare-bridge/worker/jobs/forward.ts).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+
+  // Action and lib files import the previous platform's module by name; the
+  // runtime provides it.
+  "alias": {
+    "gadget-server": "./cloudflare-bridge/worker/runtime/gadget-server.ts",
+    "gadget-server/shopify": "./cloudflare-bridge/worker/runtime/gadget-server-shopify.ts",
+    "@sentry/node": "./cloudflare-bridge/worker/runtime/sentry-node.ts",
+    // The app's own files, as the bridge imports them (`bridge-app/settings`,
+    // `bridge-app/db/schema`, `bridge-app/generated/...`).
+    "bridge-app": "./worker"
+  },
+
+  // The admin SPA (web/, built by Vite). The Worker runs first for every
+  // page so it can write the environment's values into the HTML
+  // (cloudflare-bridge/worker/http/adminPage.ts); built files under /assets/ go straight to
+  // the asset server. Unknown paths fall back to index.html.
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+
+  // SHOPIFY_API_KEY is a Shopify app's public client id. Deliberately EMPTY
+  // here until cutover (see the top of this file); at cutover it becomes the
+  // `client_id` of shopify.app.toml. Each Preview gets its own app's id from
+  // its cf:deploy:<name> script.
+  "vars": {
+    "ENVIRONMENT": "production",
+    // Where errors are reported: the Worker's own (cloudflare-bridge/worker/lib/sentry.ts) and,
+    // as GADGET_PUBLIC_SENTRY_DSN, the admin app's. A DSN is not a secret: the
+    // admin app's page carries it.
+    "PUBLIC_SENTRY_DSN": "<sentry-dsn or empty>",
+    "SHOPIFY_API_KEY": "",
+    "SHOPIFY_API_VERSION": "2026-10",
+    // The app's own address: the custom domain in `routes` below.
+    "APP_URL": "https://<production-address>",
+    // The sender of every email that names none.
+    "EMAIL_FROM": "<App name> <no-reply@<email-domain>>",
+    "PREVIEW_URL_TEMPLATE": "https://{name}-<worker-name>.<subdomain>.workers.dev"
+  },
+
+  // The production address of the Worker. Cloudflare creates the DNS record
+  // and the certificate on the next top-level deploy. Until cutover the top
+  // level is the queue router only, so the address answers no app request
+  // before then. Previews stay on their workers.dev addresses.
+  "routes": [{ "pattern": "<production-address>", "custom_domain": true }],
+  // A route turns the workers.dev address off unless it is kept by name.
+  "workers_dev": true,
+
+  // Email (Cloudflare Email Sending, cloudflare-bridge/worker/lib/email/sendMail.ts). Ready for
+  // cutover; before it the top level runs no action, so it sends none. The
+  // binding allows only the sender named in `EMAIL_FROM`.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["no-reply@<email-domain>"]
+    }
+  ],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "<worker-name>",
+      "database_id": "<production-database-id>",
+      // The dev database the Previews use (same id as in `previews` below).
+      // Listed here only so `wrangler d1 migrations apply --preview` can
+      // reach it: that command does not read the `previews` block. Note:
+      // `wrangler deploy` then PRINTS this id next to env.DB, but production
+      // is bound to `database_id` above (checked against the API).
+      "preview_database_id": "<dev-database-id>",
+      "migrations_dir": "./worker/db/migrations"
+    }
+  ],
+
+  // Files of the app's file fields (cloudflare-bridge/worker/runtime/files.ts). Production has its own bucket; the Previews
+  // share the one named in `previews` below. Local dev and the tests use a
+  // local bucket.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "<worker-name>-files" }],
+
+  // Cron Triggers run on this top-level deployment only, never on a Preview.
+  // Each expression is matched to its job in cloudflare-bridge/worker/scheduled.ts. While
+  // SHOPIFY_API_KEY is empty here (before cutover) a trigger queues nothing.
+  "triggers": {
+    // Nightly reconciliation with Shopify: 08:49 UTC. Nightly retention
+    // (delete old webhook deliveries and jobs): 09:19 UTC. Add one expression
+    // per entry of `schedules` in worker/settings.ts.
+    "crons": ["49 8 * * *", "19 9 * * *"]
+  },
+
+  // Cloudflare delivers queue messages only to the production deployment, so
+  // production consumes BOTH queues. It processes `<app>-jobs` itself and
+  // only forwards `<app>-jobs-dev` messages to the Preview named in each
+  // message (see cloudflare-bridge/worker/jobs/consumer.ts). Dev jobs never share a queue with
+  // production jobs.
+  //
+  // `max_batch_size: 1`: every job gets an invocation of its own, and with it
+  // its own 15 minutes of wall-clock time and its own 1000 D1 queries (the
+  // jobs of one batch would share both). `max_concurrency: 1`: the jobs of a
+  // queue run one after the other, in the order they were queued.
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "<app>-jobs" }],
+    "consumers": [
+      {
+        "queue": "<app>-jobs",
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "max_concurrency": 1,
+        "dead_letter_queue": "<app>-jobs-dlq"
+      },
+      {
+        "queue": "<app>-jobs-dev",
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "max_concurrency": 1,
+        "dead_letter_queue": "<app>-jobs-dev-dlq"
+      }
+    ]
+  },
+
+  // Settings shared by every Preview. Per-Preview values (its name, its
+  // Shopify app's client id) are passed at deploy time with `--var`; see the
+  // cf:deploy:* scripts in package.json. All Previews share one dev database;
+  // rows are separated by shop.
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview",
+      "PUBLIC_SENTRY_DSN": "<sentry-dsn or empty>",
+      "SHOPIFY_API_VERSION": "2026-10",
+      // `APP_URL` differs per Preview; its cf:deploy:<name> script passes it.
+      // The sender of every email that names none
+      // (cloudflare-bridge/worker/lib/email/sendMail.ts). Its domain must be onboarded for
+      // Email Sending in this account; the binding below allows only it.
+      "EMAIL_FROM": "<App name> <no-reply@<email-domain>>",
+      // Unused on a Preview (only production forwards jobs); present so every
+      // deployment has the same set of vars.
+      "PREVIEW_URL_TEMPLATE": "https://{name}-<worker-name>.<subdomain>.workers.dev"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "<worker-name>-dev",
+        "database_id": "<dev-database-id>",
+        "migrations_dir": "./worker/db/migrations"
+      }
+    ],
+    // One dev bucket for all Previews, as with the database; objects are
+    // apart by the shop id in their key.
+    "r2_buckets": [
+      { "binding": "FILES", "bucket_name": "<worker-name>-files-dev" }
+    ],
+    "send_email": [
+      {
+        "name": "EMAIL",
+        "allowed_sender_addresses": ["no-reply@<email-domain>"]
+      }
+    ],
+    "queues": {
+      "producers": [{ "binding": "JOBS", "queue": "<app>-jobs-dev" }]
+    }
+  }
+}

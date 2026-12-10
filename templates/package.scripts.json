@@ -1,0 +1,16 @@
+{
+  "cf:dev": "vite --config vite.cf.config.ts --configLoader runner",
+  "cf:build": "vite build --config vite.cf.config.ts --configLoader runner",
+  "cf:preview": "yarn cf:build && vite preview --config vite.cf.config.ts --configLoader runner",
+  "cf:typegen": "wrangler types --env-file .dev.vars.example --strict-vars false",
+  "cf:registry": "node cloudflare-bridge/scripts/generate-action-registry.mjs",
+  "cf:permissions": "node cloudflare-bridge/scripts/generate-permissions.mjs",
+  "cf:import:gadget-dev": "node cloudflare-bridge/scripts/import-from-gadget.mjs",
+  "cf:typecheck": "yarn cf:typegen && tsc -b tsconfig.worker.json tsconfig.node.json",
+  "cf:test": "vitest run",
+  "cf:db:generate": "drizzle-kit generate",
+  "cf:db:migrate:local": "wrangler d1 migrations apply <worker-name> --config wrangler.jsonc --local",
+  "cf:db:migrate:dev": "wrangler d1 migrations apply <worker-name> --config wrangler.jsonc --remote --preview",
+  "cf:db:migrate:production": "wrangler d1 migrations apply <worker-name> --config wrangler.jsonc --remote",
+  "cf:deploy:<preview>": "yarn cf:build && wrangler preview --config dist/<worker_name>/wrangler.json --name <preview> --var PREVIEW_NAME:<preview> --var APP_URL:https://<preview>-<worker-name>.<subdomain>.workers.dev --var SHOPIFY_API_KEY:<client id of the Shopify app of this environment>"
+}

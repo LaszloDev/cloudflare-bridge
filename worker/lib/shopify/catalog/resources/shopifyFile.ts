@@ -1,0 +1,31 @@
+import type { ShopifyResource } from "../types";
+
+export const shopifyFileResource: ShopifyResource = {
+  model: "shopifyFile",
+  fields: {
+    alt: { type: "text" },
+    bounding_box: { type: "json" },
+    duration: { type: "number" },
+    embed_url: { type: "text" },
+    file_errors: { type: "json" },
+    file_status: { type: "enum" },
+    filename: { type: "text" },
+    host: { type: "enum" },
+    image: { type: "json" },
+    media_content_type: { type: "enum" },
+    media_errors: { type: "json" },
+    media_warnings: { type: "json" },
+    mimetype: { type: "text" },
+    origin_url: { type: "text" },
+    original_file_size: { type: "number" },
+    original_source: { type: "json" },
+    preview: { type: "json" },
+    shop_id: { type: "link", to: "shopifyShop" },
+    shopify_created_at: { type: "dateTime", payloadPath: "created_at" },
+    shopify_updated_at: { type: "dateTime", payloadPath: "updated_at" },
+    sources: { type: "json" },
+    status: { type: "enum" },
+    type: { type: "enum" },
+    url: { type: "text" },
+  },
+};

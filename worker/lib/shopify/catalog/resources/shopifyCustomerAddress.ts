@@ -1,0 +1,30 @@
+import type { ShopifyResource } from "../types";
+
+export const shopifyCustomerAddressResource: ShopifyResource = {
+  model: "shopifyCustomerAddress",
+  fields: {
+    address1: { type: "text" },
+    address2: { type: "text" },
+    city: { type: "text" },
+    company: { type: "text" },
+    coordinates_validated: { type: "boolean" },
+    country: { type: "text" },
+    country_code: { type: "enum" },
+    country_name: { type: "text" },
+    first_name: { type: "text" },
+    formatted: { type: "json" },
+    formatted_area: { type: "text" },
+    last_name: { type: "text" },
+    latitude: { type: "number" },
+    longitude: { type: "number" },
+    name: { type: "text" },
+    phone: { type: "text" },
+    province: { type: "text" },
+    province_code: { type: "text" },
+    shop_id: { type: "link", to: "shopifyShop" },
+    shopify_customer_id: { type: "link", to: "shopifyCustomer" },
+    timezone: { type: "text" },
+    validation_result_summary: { type: "enum" },
+    zip: { type: "text" },
+  },
+};

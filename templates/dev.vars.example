@@ -1,0 +1,32 @@
+# Local settings for `yarn cf:dev`. Copy to `.dev.vars` (git-ignored) and fill in.
+# Deployed environments get the secrets from Wrangler, never from a file.
+# `yarn cf:typegen` reads this file for the NAMES, so every secret the Worker
+# uses must be listed here.
+
+# Overrides the production value from wrangler.jsonc on your machine.
+ENVIRONMENT=local
+
+# The Shopify app's client secret (Dev Dashboard → app → Settings).
+SHOPIFY_API_SECRET=
+
+# Shared by production and every Preview. Signs the requests the production
+# queue consumer sends to a Preview. Any long random string.
+QUEUE_FORWARD_SECRET=
+
+# Turns on the account store (better-auth, cloudflare-bridge/worker/lib/auth/createAuth.ts):
+# accounts, sign-in with email and password, API keys and the account
+# endpoints. Any long random string (32 characters or more). Left empty, all
+# of it is off and nothing else changes.
+BETTER_AUTH_SECRET=
+
+# Addresses of the first admins, comma-separated. A Shopify staff member with
+# one of these addresses becomes an admin of their shop's accounts
+# (cloudflare-bridge/worker/lib/auth/accounts.ts). Set it as a secret: addresses of people do
+# not belong in the repository.
+AUTH_ADMIN_EMAILS=
+
+# Optional. Lets scripts and agents call /api/gadget without a Shopify session
+# (`Authorization: Bearer <key>` + `X-Shopify-Shop-Domain`). Accepted only in a
+# Preview or local dev, never in production. A random string of at least 32
+# characters (shorter counts as unset).
+AGENT_API_KEY=

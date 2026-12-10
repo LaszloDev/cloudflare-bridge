@@ -1,0 +1,20 @@
+# Cloudflare Worker (the migration target). Not part of the Gadget app: kept
+# out of the files synced to Gadget.
+worker/
+cloudflare-bridge/
+dist/
+.wrangler/
+wrangler.jsonc
+vite.cf.config.ts
+vitest.config.mts
+drizzle.config.ts
+tsconfig.app.json
+tsconfig.node.json
+tsconfig.worker.json
+worker-configuration.d.ts
+.dev.vars.example
+shopify.app.*-cloudflare.toml
+
+# Local settings and secrets: never synced.
+.dev.vars
+.env*

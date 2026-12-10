@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
+    "types": [
+      "vite/client",
+      "./worker-configuration.d.ts",
+      "@cloudflare/vitest-plugin/types"
+    ],
+    "paths": {
+      "gadget-server": ["./cloudflare-bridge/worker/runtime/gadget-server.ts"],
+      "bridge-app/*": ["./worker/*"]
+    }
+  },
+  "include": ["worker", "cloudflare-bridge/worker", "vitest.config.mts"]
+}

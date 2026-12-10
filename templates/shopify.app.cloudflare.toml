@@ -1,0 +1,41 @@
+# The Shopify app of one development environment, pointed at the Cloudflare
+# Preview of the same name instead of the Gadget environment. Same app, same
+# client id as shopify.app.<environment>.toml: releasing one of the two files
+# (`shopify app deploy --config <name>`) moves the app's URL and its webhooks
+# there. Not synced to Gadget (.ignore).
+#
+# Copy `client_id`, `name`, `handle`, the webhook topics and the scopes from
+# the Gadget config of the environment. Add the scope `read_users` when the
+# app uses accounts (staff names and addresses are read from Shopify).
+
+client_id = "<client id>"
+name = "<name>"
+application_url = "https://<preview>-<worker-name>.<subdomain>.workers.dev/"
+embedded = true
+
+handle = "<handle>"
+[auth]
+# The first address keeps the Gadget side working when its config is released
+# again. The second is where Shopify sends a staff member back after the
+# sign-in of the app opened outside the admin.
+redirect_urls = [
+  "https://<gadget-app-slug>--<environment>.gadget.app/api/connections/auth/shopify/callback",
+  "https://<preview>-<worker-name>.<subdomain>.workers.dev/api/auth/shopify/callback"
+]
+
+# Only when the Gadget config has an app proxy. Same subpath and prefix.
+[app_proxy]
+url = "https://<preview>-<worker-name>.<subdomain>.workers.dev/"
+subpath = "<subpath>"
+prefix = "apps"
+
+[webhooks]
+api_version = "<same as SHOPIFY_API_VERSION in wrangler.jsonc>"
+
+[[webhooks.subscriptions]]
+compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+uri = "https://<preview>-<worker-name>.<subdomain>.workers.dev/api/shopify/webhooks"
+topics = [ "<every topic of the Gadget config>", "app/uninstalled" ]
+
+[access_scopes]
+scopes = "<the scopes of the Gadget config>"

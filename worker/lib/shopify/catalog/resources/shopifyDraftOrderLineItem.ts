@@ -1,0 +1,31 @@
+import type { ShopifyResource } from "../types";
+
+export const shopifyDraftOrderLineItemResource: ShopifyResource = {
+  model: "shopifyDraftOrderLineItem",
+  fields: {
+    applied_discount: { type: "json" },
+    custom: { type: "boolean" },
+    custom_attributes: { type: "json" },
+    custom_attributes_v2: { type: "json" },
+    discounted_total_set: { type: "json" },
+    draft_order_id: { type: "link", to: "shopifyDraftOrder" },
+    fulfillment_service_id: { type: "link", to: "shopifyFulfillmentService" },
+    gift_card: { type: "boolean" },
+    name: { type: "text" },
+    original_unit_price_with_currency: { type: "json" },
+    price: { type: "text" },
+    product_id: { type: "link", to: "shopifyProduct" },
+    properties: { type: "json" },
+    quantity: { type: "number" },
+    requires_shipping: { type: "boolean" },
+    shop_id: { type: "link", to: "shopifyShop" },
+    sku: { type: "text" },
+    tax_lines: { type: "json" },
+    taxable: { type: "boolean" },
+    title: { type: "text" },
+    total_discount_set: { type: "json" },
+    variant_id: { type: "link", to: "shopifyProductVariant" },
+    variant_title: { type: "text" },
+    vendor: { type: "text" },
+  },
+};

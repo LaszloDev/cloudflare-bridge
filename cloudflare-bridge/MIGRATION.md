@@ -2,7 +2,7 @@
 
 Instructions for an AI agent that works in the repository of a Gadget Shopify app. The goal: the app runs on one Cloudflare Worker, with `api/` and `web/` unchanged, while the Gadget app keeps running from the same branch until the owner switches.
 
-Read `README.md` first: section 3 says whether the app is a fit, section 4 what will behave differently. Tell the owner about every point of those two sections that applies to their app before you start.
+Read the bridge's README first (the front page of the bridge repository): section 3 says whether the app is a fit, section 4 what will behave differently. Tell the owner about every point of those two sections that applies to their app before you start.
 
 State of the bridge: it has run one app, a large one. Expect to find things the first app did not use. When a step fails because the bridge lacks something, say so in your report; do not work around it inside `api/` or `web/`.
 
@@ -25,7 +25,7 @@ Ask for these before step 2. None of them can be made up.
 | Which Gadget development environment to move first, and its Shopify app (the `shopify.app.<environment>.toml` of the repository) | Steps 6 to 9 |
 | The client secret of that Shopify app | Step 6 |
 | A Gadget API key for that environment | The data import, step 7 |
-| A decision: accounts with password and API keys, yes or no (`README.md`, "Opening the app outside the Shopify admin") | Step 6 |
+| A decision: accounts with password and API keys, yes or no (the bridge's README, "Opening the app outside the Shopify admin") | Step 6 |
 | A sender address on a domain of the Cloudflare account, when the app sends email (the agent switches Email Sending on with `wrangler`) | Step 9 |
 
 ## Steps
@@ -42,7 +42,7 @@ Write down, from the repository:
 - Packages the admin app imports from Gadget, and which Auto components it uses.
 - Environment variables the code reads (`process.env.*`, `config.*`).
 
-**Check:** nothing in the inventory is on the "not covered" list of `README.md` section 3, or the owner has agreed to how each such point is handled.
+**Check:** nothing in the inventory is on the "not covered" list of the bridge's README, section 3, or the owner has agreed to how each such point is handled.
 
 ### 2. The Worker beside the app
 

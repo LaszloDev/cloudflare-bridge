@@ -54,11 +54,11 @@ Write down, from the repository:
    | `devDependencies` | `wrangler` 4.170.0, `@cloudflare/vite-plugin` ^1.70, `@cloudflare/vitest-plugin` 1.8.3, `vite` ^7.2, `vitest` ^4.1, `@vitejs/plugin-react-swc` ^3.7, `drizzle-kit` ^0.31, `typescript` ^5.8 |
 
    Keep a version the app already has when it is newer.
-2. Copy from `templates/`, as its `README.md` lists: `worker/index.ts`, `worker/bridge.config.mts`, `worker/settings.ts`, `worker/clientTypes.ts`, `worker/db/schema/index.ts`, `worker/db/schema/models/index.ts`, `wrangler.jsonc`, `vite.cf.config.ts`, `vitest.config.mts`, `drizzle.config.ts`, the three `tsconfig.*.json`, `.dev.vars.example`.
+2. Copy from `docs/templates/`, as its `README.md` lists: `worker/index.ts`, `worker/bridge.config.mts`, `worker/settings.ts`, `worker/clientTypes.ts`, `worker/db/schema/index.ts`, `worker/db/schema/models/index.ts`, `wrangler.jsonc`, `vite.cf.config.ts`, `vitest.config.mts`, `drizzle.config.ts`, the three `tsconfig.*.json`, `.dev.vars.example`.
 3. Fill `worker/bridge.config.mts`. Choose `slug` once: sessions and signed links depend on it.
-4. Add the lines of `templates/ignore.txt` to `.ignore`.
+4. Add the lines of `docs/templates/ignore.txt` to `.ignore`.
 5. Add to `exclude` of `tsconfig.json`: `"dist"`, `"worker"`, `"cloudflare-bridge"`, `"vite.cf.config.ts"`, `"vitest.config.mts"`, `"drizzle.config.ts"`.
-6. Merge `templates/package.scripts.json` into `scripts` of `package.json`.
+6. Merge `docs/templates/package.scripts.json` into `scripts` of `package.json`.
 7. Add to `.gitignore`: `dist/`, `.wrangler/`, `.dev.vars*` with `!.dev.vars.example`, `worker-configuration.d.ts`, `*.tsbuildinfo`.
 8. Create the Cloudflare resources and write their names and ids into `wrangler.jsonc`:
 
@@ -144,7 +144,7 @@ In the order the app depends on them. For each: run it once on the Preview throu
 
 `emails.sendMail(...)` in `api/` runs unchanged: the bridge sends the same message (`to`, `cc`, `bcc`, `from`, `replyTo`, `subject`, `html`, `text`, `attachments`) with Cloudflare Email Sending, through the `EMAIL` binding (`cloudflare-bridge/worker/lib/email/sendMail.ts`). No other email service and no API key is needed. Code that renders the HTML (a template library the app already uses) stays the app's own.
 
-An app that sends no email skips this part. Its own `wrangler.jsonc` then leaves out the `send_email` blocks and `EMAIL_FROM`, because the binding needs a sender address the app does not have. Nothing is removed from the bridge: `emails.sendMail` stays, and the app can send email later by adding the two entries back from `templates/wrangler.jsonc` and doing the steps below.
+An app that sends no email skips this part. Its own `wrangler.jsonc` then leaves out the `send_email` blocks and `EMAIL_FROM`, because the binding needs a sender address the app does not have. Nothing is removed from the bridge: `emails.sendMail` stays, and the app can send email later by adding the two entries back from `docs/templates/wrangler.jsonc` and doing the steps below.
 
 1. The owner chooses the sender address, for example `no-reply@<domain>`. The domain must be a zone of the same Cloudflare account. Then switch Email Sending on for it, from the command line; the dashboard is not needed:
    - `wrangler email sending list` shows the domains that have it. When the domain is listed as enabled, nothing is left to do.
@@ -170,8 +170,8 @@ Not part of this document's work. Report to the owner that the development envir
 | `worker/db/schema/models/*.ts`, `worker/settings.ts`, `worker/clientTypes.ts`, `worker/staffDirectory.ts`, `worker/bridge.config.mts`, `worker/standIns/*`, `worker/tests/*` | The agent, by hand |
 | `worker/db/migrations/*` | `yarn cf:db:generate` |
 | `worker/generated/*` | `yarn cf:registry`, `yarn cf:permissions` |
-| `worker/index.ts`, `worker/db/schema/index.ts`, `drizzle.config.ts`, `tsconfig.*.json` | Copied from `templates/`, unchanged |
-| `wrangler.jsonc`, `vite.cf.config.ts`, `vitest.config.mts`, `.dev.vars.example`, `shopify.app.<environment>-cloudflare.toml` | Copied from `templates/`, then filled |
+| `worker/index.ts`, `worker/db/schema/index.ts`, `drizzle.config.ts`, `tsconfig.*.json` | Copied from `docs/templates/`, unchanged |
+| `wrangler.jsonc`, `vite.cf.config.ts`, `vitest.config.mts`, `.dev.vars.example`, `shopify.app.<environment>-cloudflare.toml` | Copied from `docs/templates/`, then filled |
 | `worker-configuration.d.ts` | `yarn cf:typegen`; not committed |
 
 ## Traps the first app met

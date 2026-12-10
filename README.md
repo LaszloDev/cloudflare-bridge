@@ -1,23 +1,23 @@
 # cloudflare-bridge
 
-Runs a Gadget Shopify app on one Cloudflare Worker (Hono, D1, Queues, R2) without rewriting the app. The app's `api/` and `web/` stay as they were written for Gadget; this folder stands behind the names that code imports.
+Runs a Gadget Shopify app on one Cloudflare Worker (Hono, D1, Queues, R2) without rewriting the app. The app's `api/` and `web/` stay as they were written for Gadget; the `cloudflare-bridge/` folder stands behind the names that code imports.
 
-- **To move an app:** follow `MIGRATION.md`, step by step. It is written for an AI agent.
+- **To move an app:** copy the `cloudflare-bridge/` folder into the app's repository and follow `cloudflare-bridge/MIGRATION.md`, step by step. It is written for an AI agent.
 - **This file:** how it works, which file stands in for which part of Gadget, whether an app is a fit, and what behaves differently.
-- **`docs/data-model.md`:** how a model file is written and how webhooks fill the tables.
-- **`templates/`:** the files an app writes itself, as a starting point.
+- **`cloudflare-bridge/docs/data-model.md`:** how a model file is written and how webhooks fill the tables.
+- **`cloudflare-bridge/docs/templates/`:** the files an app writes itself, as a starting point.
 
 State: the bridge has run one app. It is a folder to copy, not a package: a second app will show which parts need to change.
 
 ## Layout
 
-| Folder | Holds |
+| Folder in `cloudflare-bridge/` | Holds |
 |---|---|
 | `worker/` | The Worker: runtime behind `gadget-server`, HTTP layer, jobs, Shopify connection, accounts, the bridge's own tables |
 | `web/` | Stand-ins for Gadget's client packages in the admin app |
 | `scripts/` | Generators (action registry, permissions) and tools (import from Gadget, trace, probe) |
 | `build/` | The import aliases and the index.html changes, for the app's Vite and Vitest configs |
-| `templates/` | Starting points for the app's own files |
+| `docs/` | The data-model guide and `templates/`: starting points for the app's own files |
 
 The folder sits at the root of the app's repository and is named `cloudflare-bridge`. The app's own Worker files are in `worker/`, beside it:
 
@@ -144,7 +144,7 @@ Know these before trusting the result.
 
 **Environments**
 - All Previews share one dev database and one dev bucket. Code that acts "for every shop" must check that the shop authorized this environment.
-- A Preview never emails anyone but staff: other recipients are replaced by the signed-in tester or dropped. Setting up the sender domain: `MIGRATION.md`, step 9.
+- A Preview never emails anyone but staff: other recipients are replaced by the signed-in tester or dropped. Setting up the sender domain: `cloudflare-bridge/MIGRATION.md`, step 9.
 - Values that differ per environment are passed at deploy time, not built in. One build serves every environment.
 
 **Node packages**
